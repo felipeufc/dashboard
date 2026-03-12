@@ -1,0 +1,375 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Painel Executivo Orçamentário | Celepar</title>
+  <link rel="stylesheet" href="style.css" />
+  <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/html2pdf.js/0.10.1/html2pdf.bundle.min.js"></script>
+</head>
+<body>
+  <header class="topbar">
+    <div class="topbar-inner">
+      <div class="brand-left">
+        <div class="logo-box">
+          <img
+            src="logo-celepar.png"
+            alt="Logo Celepar"
+            class="logo-img"
+            onerror="this.style.display='none'; this.nextElementSibling.style.display='flex';"
+          />
+          <div class="logo-fallback" style="display:none;">CELEPAR</div>
+        </div>
+
+        <div class="brand-text">
+          <span class="eyebrow">Painel Executivo</span>
+          <h1>Execução Orçamentária</h1>
+          <p>Histórico 2023–2025 e análise projetada do exercício de 2026</p>
+        </div>
+      </div>
+
+      <div class="header-right">
+        <nav class="tabs">
+          <button class="tab-btn active" data-tab="historico">Histórico</button>
+          <button class="tab-btn" data-tab="analise2026">Análise 2026</button>
+        </nav>
+
+        <div class="top-actions">
+          <button id="btnAjuda" class="btn-secondary">Ajuda</button>
+          <button id="btnExportar" class="btn-primary">Exportar PDF</button>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <main class="page" id="dashboardContent">
+    <!-- HISTÓRICO -->
+    <section id="historico" class="tab-content active">
+      <div class="page-head">
+        <div>
+          <h2>Painel Histórico</h2>
+          <p>Consolidação dos exercícios de 2023, 2024 e 2025, com foco em comportamento de execução.</p>
+        </div>
+        <div class="report-tag">Base histórica consolidada</div>
+      </div>
+
+      <div class="panel filters-panel">
+        <div class="panel-title-row">
+          <h2>Filtros de análise</h2>
+          <span class="panel-subtitle">Selecione o tipo orçamentário e o recorte anual</span>
+        </div>
+
+        <div class="filters-grid">
+          <div class="field">
+            <label for="tipoFiltro">Tipo</label>
+            <select id="tipoFiltro">
+              <option value="despesa">Despesa</option>
+              <option value="investimento">Investimento</option>
+            </select>
+          </div>
+
+          <div class="field">
+            <label for="anoFiltro">Ano</label>
+            <select id="anoFiltro">
+              <option value="todos">Todos</option>
+              <option value="2023">2023</option>
+              <option value="2024">2024</option>
+              <option value="2025">2025</option>
+            </select>
+          </div>
+        </div>
+      </div>
+
+      <div class="cards-grid">
+        <article class="metric-card">
+          <span class="metric-label">Aprovado</span>
+          <strong class="metric-value" id="aprovadoTotal">-</strong>
+          <span class="metric-foot">Total do recorte selecionado</span>
+        </article>
+
+        <article class="metric-card">
+          <span class="metric-label">Executado</span>
+          <strong class="metric-value" id="executadoTotal">-</strong>
+          <span class="metric-foot">Execução acumulada</span>
+        </article>
+
+        <article class="metric-card">
+          <span class="metric-label">Não executado</span>
+          <strong class="metric-value" id="naoExecutado">-</strong>
+          <span class="metric-foot">Saldo potencial</span>
+        </article>
+
+        <article class="metric-card">
+          <span class="metric-label">% não executado</span>
+          <strong class="metric-value" id="percNaoExec">-</strong>
+          <span class="metric-foot">Indicador do período</span>
+        </article>
+      </div>
+
+      <div class="charts-grid two-cols">
+        <section class="chart-card">
+          <div class="chart-head">
+            <h3>Aprovado x Executado</h3>
+            <p>Comparação histórica por exercício</p>
+          </div>
+          <canvas id="chartExecucao"></canvas>
+        </section>
+
+        <section class="chart-card">
+          <div class="chart-head">
+            <h3>Waterfall de execução</h3>
+            <p>Composição do orçamento selecionado: aprovado → executado → não executado</p>
+          </div>
+          <div class="waterfall-wrap">
+            <canvas id="chartWaterfall"></canvas>
+          </div>
+        </section>
+      </div>
+    </section>
+
+    <!-- ANÁLISE 2026 -->
+    <section id="analise2026" class="tab-content">
+      <div class="page-head">
+        <div>
+          <h2>Análise Prospectiva 2026</h2>
+          <p>Indicadores gerenciais, cenários de execução, tendência histórica de não execução e simulação até dezembro.</p>
+        </div>
+        <div class="report-tag">Projeção e monitoramento</div>
+      </div>
+
+      <div class="panel filters-panel">
+        <div class="panel-title-row">
+          <h2>Parâmetros de simulação</h2>
+          <span class="panel-subtitle">Ajuste o tipo, mês de referência e valor já executado em 2026</span>
+        </div>
+
+        <div class="filters-grid filters-grid-2026">
+          <div class="field">
+            <label for="tipoFiltro2026">Tipo</label>
+            <select id="tipoFiltro2026">
+              <option value="despesa">Despesa</option>
+              <option value="investimento">Investimento</option>
+            </select>
+          </div>
+
+          <div class="field">
+            <label for="mesAtual">Mês atual da análise</label>
+            <select id="mesAtual">
+              <option value="1">Jan</option>
+              <option value="2">Fev</option>
+              <option value="3" selected>Mar</option>
+              <option value="4">Abr</option>
+              <option value="5">Mai</option>
+              <option value="6">Jun</option>
+              <option value="7">Jul</option>
+              <option value="8">Ago</option>
+              <option value="9">Set</option>
+              <option value="10">Out</option>
+              <option value="11">Nov</option>
+              <option value="12">Dez</option>
+            </select>
+          </div>
+
+          <div class="field">
+            <label for="execAtualInput">Executado acumulado até o mês (mi)</label>
+            <input id="execAtualInput" type="number" step="0.01" placeholder="Ex.: 47.82" />
+          </div>
+
+          <div class="field field-button">
+            <label>&nbsp;</label>
+            <button id="btnSimular" class="primary-btn">Atualizar simulação</button>
+          </div>
+        </div>
+      </div>
+
+      <div class="cards-grid cards-grid-2026">
+        <article class="metric-card highlight">
+          <span class="metric-label">Média histórica de execução</span>
+          <strong class="metric-value" id="mediaExecucao">-</strong>
+          <span class="metric-foot">Base 2023–2025</span>
+        </article>
+
+        <article class="metric-card">
+          <span class="metric-label">Previsão por regressão</span>
+          <strong class="metric-value" id="execucaoRegressao">-</strong>
+          <span class="metric-foot">Estimativa anual de execução 2026</span>
+        </article>
+
+        <article class="metric-card">
+          <span class="metric-label">Não executado projetado</span>
+          <strong class="metric-value" id="naoExec2026">-</strong>
+          <span class="metric-foot">Aprovado - execução prevista</span>
+        </article>
+
+        <article class="metric-card">
+          <span class="metric-label">Risco de não execução</span>
+          <strong class="metric-value" id="riscoExecucao">-</strong>
+          <span class="metric-foot" id="riscoTexto">-</span>
+        </article>
+      </div>
+
+      <div class="insights-grid">
+        <article class="insight-card">
+          <span class="insight-label">Aprovado 2026</span>
+          <strong id="aprovado2026Card">-</strong>
+        </article>
+
+        <article class="insight-card">
+          <span class="insight-label">Executado informado</span>
+          <strong id="executadoInformadoCard">-</strong>
+        </article>
+
+        <article class="insight-card">
+          <span class="insight-label">Run rate mensal</span>
+          <strong id="runRateCard">-</strong>
+        </article>
+
+        <article class="insight-card">
+          <span class="insight-label">Projeção linear bruta</span>
+          <strong id="projecaoLinearBrutaCard">-</strong>
+        </article>
+
+        <article class="insight-card">
+          <span class="insight-label">Diferença vs aprovado</span>
+          <strong id="diferencaAprovadoCard">-</strong>
+        </article>
+
+        <article class="insight-card">
+          <span class="insight-label">Status do ritmo atual</span>
+          <strong id="statusRitmoCard">-</strong>
+        </article>
+
+        <article class="insight-card">
+          <span class="insight-label">Média histórica de não execução</span>
+          <strong id="mediaNaoExecCard">-</strong>
+        </article>
+
+        <article class="insight-card">
+          <span class="insight-label">Não execução estimada pela média</span>
+          <strong id="naoExecMediaCard">-</strong>
+        </article>
+
+        <article class="insight-card">
+          <span class="insight-label">Tendência 2026 vs média histórica</span>
+          <strong id="tendencia2026Card">-</strong>
+        </article>
+
+        <article class="insight-card">
+          <span class="insight-label">Leitura da tendência</span>
+          <strong id="tendenciaTextoCard">-</strong>
+        </article>
+      </div>
+
+      <div class="charts-grid two-cols">
+        <section class="chart-card">
+          <div class="chart-head">
+            <h3>Cenários de execução 2026</h3>
+            <p>Comparação entre run rate, média histórica e regressão em relação ao aprovado</p>
+          </div>
+          <canvas id="chartCenarios2026"></canvas>
+        </section>
+
+        <section class="chart-card">
+          <div class="chart-head">
+            <h3>Histórico x projeção de não execução</h3>
+            <p>Inclui a média histórica de não execução e a projeção estimada para 2026</p>
+          </div>
+          <canvas id="chartTrend2026"></canvas>
+        </section>
+
+        <section class="chart-card">
+          <div class="chart-head">
+            <h3>Simulador mensal 2026</h3>
+            <p>Evolução acumulada informada com projeção até dezembro</p>
+          </div>
+          <canvas id="chartMensal"></canvas>
+        </section>
+
+        <section class="chart-card">
+          <div class="chart-head">
+            <h3>Indicador de risco</h3>
+            <p>Classificação calculada a partir do percentual projetado de não execução</p>
+          </div>
+          <div class="gauge-card">
+            <div class="gauge-ring">
+              <div class="gauge-inner">
+                <span id="gaugeValue">-</span>
+                <small>risco</small>
+              </div>
+            </div>
+            <div class="risk-legend">
+              <span class="legend-item low">Baixo</span>
+              <span class="legend-item medium">Moderado</span>
+              <span class="legend-item high">Alto</span>
+              <span class="legend-item critical">Crítico</span>
+            </div>
+          </div>
+        </section>
+
+        <section class="chart-card full-width">
+          <div class="chart-head">
+            <h3>Cenário consolidado 2026</h3>
+            <p>Aprovado, executado atual, projeção linear bruta, regressão e saldo estimado</p>
+          </div>
+          <canvas id="chartCenario2026"></canvas>
+        </section>
+      </div>
+
+      <section class="panel narrative-panel">
+        <div class="panel-title-row">
+          <h2>Leitura executiva</h2>
+          <span class="panel-subtitle">Texto automático para apoio a apresentação gerencial</span>
+        </div>
+        <div id="insightsTexto" class="narrative-text"></div>
+      </section>
+    </section>
+  </main>
+
+  <div id="modalAjuda" class="modal">
+    <div class="modal-content">
+      <div class="modal-header">
+        <h2>Explicação dos Indicadores</h2>
+        <button id="fecharModalAjuda" class="modal-close">&times;</button>
+      </div>
+
+      <div class="modal-body">
+        <div class="help-block">
+          <h3>Run rate</h3>
+          <p>Run rate é o ritmo médio mensal de execução até o momento.</p>
+          <p><strong>Fórmula:</strong> Executado acumulado ÷ meses decorridos</p>
+        </div>
+
+        <div class="help-block">
+          <h3>Projeção linear bruta</h3>
+          <p>Mostra quanto seria executado até dezembro se o ritmo atual continuasse igual.</p>
+          <p><strong>Fórmula:</strong> Run rate × 12</p>
+        </div>
+
+        <div class="help-block">
+          <h3>Previsão por regressão</h3>
+          <p>Usa o histórico de execução de 2023, 2024 e 2025 para estimar a execução provável em 2026.</p>
+        </div>
+
+        <div class="help-block">
+          <h3>Tendência de não execução</h3>
+          <p>Compara a projeção de não execução de 2026 com a média histórica de não execução de 2023–2025.</p>
+        </div>
+
+        <div class="help-block">
+          <h3>Risco de não execução</h3>
+          <p><strong>Fórmula:</strong> ((Aprovado - Execução prevista) ÷ Aprovado) × 100</p>
+          <ul>
+            <li><strong>Baixo:</strong> menor que 20%</li>
+            <li><strong>Moderado:</strong> de 20% até abaixo de 35%</li>
+            <li><strong>Alto:</strong> de 35% até abaixo de 50%</li>
+            <li><strong>Crítico:</strong> 50% ou mais</li>
+          </ul>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script src="script.js"></script>
+</body>
+</html>
